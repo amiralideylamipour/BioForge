@@ -30,4 +30,26 @@ def Parser_Validator (FASTA):
     else:
         return None
 
-print(Parser_Validator(">test_len_4 | a protein of length 5\nagct NNN ATGAAA GCATTTGGGTAG GTC")) 
+#print(Parser_Validator(">test_len_4 | a protein of length 5\nagct NNN ATGAAA GCATTTGGGTAG GTC")) 
+
+def strand_maker(sequence):
+    complements = {'A':'T', 'T':'A', 'C':'G', 'G':'C'}
+    complement_list = []
+    for character in sequence:
+        complement_list.append(complements[character])
+    complement = ''.join(complement_list)
+    reverse_complement = complement[::-1]
+    return {'forward':sequence, 'reverse_complement': reverse_complement}
+
+#print(strand_maker('AGCTATGAAAGCATTTGGGTAGGTC'))
+
+
+FASTA = ">sample\nATGC"
+result = Parser_Validator(FASTA)
+if result is None:
+    print('Invalid FASTA input.')
+else:
+    result_strand_maker = strand_maker(result['sequence'])
+    print(result_strand_maker)
+    
+    
