@@ -1,5 +1,6 @@
 
 from BioForge.codon_map import CODON_MAP
+from BioForge.weight import AMINO_ACID_WEIGHTS
 
 def Parser_Validator (FASTA): 
 
@@ -88,3 +89,23 @@ def finding_ORFs(strands, codon_map):
     return ORFs_list
 
 print(finding_ORFs(test_strands, CODON_MAP))
+
+test_orfs = [
+    {'sequence': 'MKAFG', 'strand': 'forward', 'start_pos': 4},
+    {'sequence': 'M', 'strand': 'forward', 'start_pos': 0}
+]
+
+def length_weight_calculator(ORFs_list):
+    for orf in ORFs_list:
+        protein = orf['sequence']
+        length = len(protein)
+        orf['length'] = length
+        total_weight = 0
+        for amino_acid in protein:
+            total_weight += AMINO_ACID_WEIGHTS[amino_acid]
+        water_weight = (length - 1) * 18.015
+        protein_weight = total_weight - water_weight
+        orf['mw'] = protein_weight
+    return ORFs_list
+
+print(length_weight_calculator(test_orfs))
