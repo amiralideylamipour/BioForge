@@ -91,8 +91,9 @@ def finding_ORFs(strands, codon_map):
 print(finding_ORFs(test_strands, CODON_MAP))
 
 test_orfs = [
-    {'sequence': 'MKAFG', 'strand': 'forward', 'start_pos': 4},
-    {'sequence': 'M', 'strand': 'forward', 'start_pos': 0}
+    {'sequence': 'MFFF', 'length': 4, 'mw': 500},
+    {'sequence': 'M', 'length': 1, 'mw': 600},
+    {'sequence': 'MMMM', 'length': 4, 'mw': 600}
 ]
 
 def length_weight_calculator(ORFs_list):
@@ -109,3 +110,14 @@ def length_weight_calculator(ORFs_list):
     return ORFs_list
 
 print(length_weight_calculator(test_orfs))
+
+def filtering_accepted_protein(ORFs_list):
+    accepted_proteins = []
+    for orf in ORFs_list:
+        protein_id= 'BFG_'+ (str(len(accepted_proteins) + 1).zfill(3))
+        if orf['length'] >= 4 and orf['mw'] >= 500 and orf['mw'] <= 20000:
+            accepted_proteins.append(orf)
+            orf['protein_id'] = protein_id
+    return accepted_proteins
+
+print(filtering_accepted_protein([{'sequence': 'AAAA', 'length': 4, 'mw': 20001}]))
