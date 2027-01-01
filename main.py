@@ -34,8 +34,6 @@ def Parser_Validator (FASTA):
     else:
         return None
 
-#print(Parser_Validator(">test_len_4 | a protein of length 5\nagct NNN ATGAAA GCATTTGGGTAG GTC")) 
-
 def strand_maker(sequence):
     complements = {'A':'T', 'T':'A', 'C':'G', 'G':'C'}
     complement_list = []
@@ -45,19 +43,7 @@ def strand_maker(sequence):
     reverse_complement = complement[::-1]
     return {'forward':sequence, 'reverse_complement': reverse_complement}
 
-#print(strand_maker('AGCTATGAAAGCATTTGGGTAGGTC'))
 
-test_strands = strand_maker('TTATTTCAT')
-
-FASTA = ">sample\nATGC"
-result = Parser_Validator(FASTA)
-if result is None:
-    print('Invalid FASTA input.')
-else:
-    result_strand_maker = strand_maker(result['sequence'])
-    print(result_strand_maker)
-    
-    
 def finding_ORFs(strands, codon_map):
     ORFs_list = []
     for strand in ['forward', 'reverse_complement']:
@@ -88,13 +74,6 @@ def finding_ORFs(strands, codon_map):
                 position += 3
     return ORFs_list
 
-print(finding_ORFs(test_strands, CODON_MAP))
-
-test_orfs = [
-    {'sequence': 'MFFF', 'length': 4, 'mw': 500},
-    {'sequence': 'M', 'length': 1, 'mw': 600},
-    {'sequence': 'MMMM', 'length': 4, 'mw': 600}
-]
 
 def length_weight_calculator(ORFs_list):
     for orf in ORFs_list:
@@ -109,8 +88,6 @@ def length_weight_calculator(ORFs_list):
         orf['mw'] = protein_weight
     return ORFs_list
 
-print(length_weight_calculator(test_orfs))
-
 def filtering_accepted_protein(ORFs_list):
     accepted_proteins = []
     for orf in ORFs_list:
@@ -120,4 +97,28 @@ def filtering_accepted_protein(ORFs_list):
             orf['protein_id'] = protein_id
     return accepted_proteins
 
-print(filtering_accepted_protein([{'sequence': 'AAAA', 'length': 4, 'mw': 20001}]))
+def report_generator(accepted_proteins):
+    def get_weight(protein):
+        return protein['mw']
+    if len(accepted_proteins) == 0:
+        message = 'No valid proteins found.'
+        return message
+    else:
+        sorted_proteins = sorted(accepted_proteins, key=get_weight, reverse=True)
+        report = '======= BioForge Analysis Report =======\nID | Length | MW (kDa) | Strand'
+        for protein in sorted_proteins:
+            report += '\n' + protein['protein_id'] + ' | ' + str(protein['length']) + ' | ' + format(protein['mw'] / 1000, '.2f') + ' | ' + protein['strand']
+        return report
+
+
+FASTA = ">sample"
+result = Parser_Validator(FASTA)
+if result is None:
+    print('Invalid FASTA input.')
+else:
+    result_strand_maker = strand_maker(result['sequence'])
+    result_orfs = finding_ORFs(result_strand_maker, CODON_MAP)
+    weighted_orfs = length_weight_calculator(result_orfs)
+    filtered_proteins = filtering_accepted_protein(weighted_orfs)
+    report = report_generator(filtered_proteins)
+    print(report)
